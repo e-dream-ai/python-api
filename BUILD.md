@@ -5,13 +5,13 @@
 To have an own isolated environment for project, using pyenv-virtualenv is recommended, follow [this](https://github.com/pyenv/pyenv-virtualenv?tab=readme-ov-file#installation) documentation for installation.
 
 ```sh
-pyenv virtualenv 3.12.2 edream_sdk
+pyenv virtualenv 3.12.2 infinidream
 ```
 
 And then activate it
 
 ```sh
-pyenv activate edream_sdk
+pyenv activate infinidream
 ```
 
 #### Install requirements
@@ -56,7 +56,7 @@ pip install installer
 To install a package from a distribution archive, use:
 
 ```sh
-python -m installer dist/edream_sdk-0.1.0-py3-none-any.whl
+python -m installer dist/infinidream-0.1.0-py3-none-any.whl
 ```
 
 ##### Uninstall package
@@ -64,7 +64,7 @@ python -m installer dist/edream_sdk-0.1.0-py3-none-any.whl
 If you need to uninstall the package locally, execute next command
 
 ```sh
-pip uninstall edream_sdk
+pip uninstall infinidream
 ```
 
 #### Publish package

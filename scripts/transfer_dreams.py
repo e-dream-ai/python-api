@@ -11,7 +11,7 @@ from dotenv import load_dotenv
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from edream_sdk.client import create_edream_client
+from infinidream.client import create_client
 
 load_dotenv()
 
@@ -23,7 +23,7 @@ TARGET_USER_ID = 133  # numeric ID for target user (Stream Dreamz)
 api_key = os.getenv("API_KEY")
 backend_url = os.getenv("BACKEND_URL", "https://api-alpha.infinidream.ai/api/v1")
 
-client = create_edream_client(backend_url=backend_url, api_key=api_key)
+client = create_client(backend_url=backend_url, api_key=api_key)
 
 # Fetch all dreams for the source user, paginating through all results
 all_dreams = []

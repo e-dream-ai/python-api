@@ -14,9 +14,9 @@ import json
 import copy
 import argparse
 from dotenv import load_dotenv
-from edream_sdk.client import create_edream_client
-from edream_sdk.types.playlist_types import PlaylistItemType
-from edream_sdk.utils.env import require_env
+from infinidream.client import create_client
+from infinidream.types.playlist_types import PlaylistItemType
+from infinidream.utils.env import require_env
 
 load_dotenv()
 
@@ -228,7 +228,7 @@ def main():
     backend_url = require_env("BACKEND_URL")
     frontend_url = require_env("FRONTEND_URL")
     api_key = require_env("API_KEY")
-    client = create_edream_client(backend_url=backend_url, api_key=api_key)
+    client = create_client(backend_url=backend_url, api_key=api_key)
 
     playlist_uuid = None
     if args.playlist:

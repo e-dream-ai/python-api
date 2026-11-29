@@ -32,10 +32,10 @@ from dotenv import load_dotenv
 
 import requests
 
-from edream_sdk.utils.env import require_env
-from edream_sdk.client import create_edream_client
-from edream_sdk.types.dream_types import UpdateDreamRequest
-from edream_sdk.types.playlist_types import PlaylistItemType
+from infinidream.utils.env import require_env
+from infinidream.client import create_client
+from infinidream.types.dream_types import UpdateDreamRequest
+from infinidream.types.playlist_types import PlaylistItemType
 
 load_dotenv()
 
@@ -314,7 +314,7 @@ def main():
         print("ERROR: No API key found. Set API_KEY in your .env file.")
         sys.exit(1)
     backend_url = require_env("BACKEND_URL")
-    client = create_edream_client(backend_url=backend_url, api_key=api_key)
+    client = create_client(backend_url=backend_url, api_key=api_key)
 
     print(f"Fetching playlist {args.playlist_uuid}...")
     playlist = client.get_playlist(args.playlist_uuid, auto_populate=False)

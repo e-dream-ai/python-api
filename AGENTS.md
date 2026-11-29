@@ -1,4 +1,4 @@
-# AGENT.md — python-api (edream_sdk)
+# AGENT.md — python-api (infinidream)
 
 ## Overview
 Python SDK client for the infinidream.ai backend API. Used by video, engines, and electric-sheep-engine services.
@@ -12,9 +12,10 @@ Python SDK client for the infinidream.ai backend API. Used by video, engines, an
 ## Project Structure
 ```
 src/
-  edream_sdk/     # Main package
-    client.py     # API client (create_edream_client)
+  infinidream/    # Main package
+    client/       # API client (create_client)
     ...
+  edream_sdk/     # Compatibility alias for the old package name; don't add code here
 tests/
   gen.py          # Test script for dream generation
 ```
@@ -36,6 +37,9 @@ git clone ... && cd python-api && pip install -e .
 ```
 
 ## Key Patterns
-- `create_edream_client(base_url, api_key)` is the main entry point
+- `create_client(backend_url, api_key)` from `infinidream.client` is the main entry point
+- The package was renamed from `edream_sdk`; `edream_sdk`, `create_edream_client` and `EDreamClient` remain as aliases for consumers (video, engines, electric-sheep-engine, worker, gpu-container-uprez) until they all import `infinidream`
+- The pip distribution is `infinidream` (it was `edream-sdk`). Consumers' requirements must name it `infinidream @ git+...` or `#egg=infinidream`: pip rejects a requirement whose name doesn't match the metadata
+- Keep the `EdreamSDK` User-Agent: the backend uses it to allow SDK requests
 - Client provides methods for dream CRUD, playlist management, and status polling
 - Supports all algorithms: qwen-image, wan-t2v, wan-i2v, wan-i2v-lora, deforum, animatediff, enhance

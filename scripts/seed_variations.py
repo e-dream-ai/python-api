@@ -42,8 +42,8 @@ from dotenv import load_dotenv
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from edream_sdk.client import create_edream_client
-from edream_sdk.types.playlist_types import PlaylistItemType
+from infinidream.client import create_client
+from infinidream.types.playlist_types import PlaylistItemType
 
 # Algorithms whose prompt carries no seed. Reseeding these is a no-op, so a
 # source dream using one is skipped unless --force.
@@ -149,7 +149,7 @@ def main():
     if not backend_url or not api_key:
         sys.exit("ERROR: BACKEND_URL and API_KEY must be set (.env)")
 
-    client = create_edream_client(backend_url=backend_url, api_key=api_key)
+    client = create_client(backend_url=backend_url, api_key=api_key)
 
     sources = source_dreams(client, args)
     if not sources:

@@ -126,3 +126,7 @@ is served by swagger on
 This package used to be called `edream_sdk`. `import edream_sdk` and the
 old names `create_edream_client` and `EDreamClient` still work, but new code
 should use `infinidream`, `create_client` and `InfinidreamClient`.
+
+The pip name changed too. A requirements line naming `edream_sdk` (for
+example `#egg=edream_sdk`) now fails to install; change it to
+`infinidream @ git+https://github.com/e-dream-ai/python-api.git@main`.

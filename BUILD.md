@@ -56,7 +56,7 @@ pip install installer
 To install a package from a distribution archive, use:
 
 ```sh
-python -m installer dist/edream_sdk-0.1.0-py3-none-any.whl
+python -m installer dist/infinidream-0.1.0-py3-none-any.whl
 ```
 
 ##### Uninstall package
@@ -64,7 +64,7 @@ python -m installer dist/edream_sdk-0.1.0-py3-none-any.whl
 If you need to uninstall the package locally, execute next command
 
 ```sh
-pip uninstall edream_sdk
+pip uninstall infinidream
 ```
 
 #### Publish package

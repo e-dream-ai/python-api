@@ -3,7 +3,7 @@ requires = ["setuptools", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "edream-sdk"
+name = "infinidream"
 version = "0.1.0"
 description = "infinidream Python API client"
 authors = [

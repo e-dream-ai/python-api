@@ -38,8 +38,8 @@ git clone ... && cd python-api && pip install -e .
 
 ## Key Patterns
 - `create_client(backend_url, api_key)` from `infinidream.client` is the main entry point
-- The package was renamed from `edream_sdk`; `edream_sdk`, `create_edream_client` and `EDreamClient` remain as aliases for consumers (video, engines, electric-sheep-engine, worker, gpu-container-uprez) until they migrate
-- The pip distribution name is still `edream-sdk`: consumers pin `#egg=edream_sdk` / `edream_sdk @ git+...`, and pip rejects a name mismatch. Rename it only after they all switch
+- The package was renamed from `edream_sdk`; `edream_sdk`, `create_edream_client` and `EDreamClient` remain as aliases for consumers (video, engines, electric-sheep-engine, worker, gpu-container-uprez) until they all import `infinidream`
+- The pip distribution is `infinidream` (it was `edream-sdk`). Consumers' requirements must name it `infinidream @ git+...` or `#egg=infinidream`: pip rejects a requirement whose name doesn't match the metadata
 - Keep the `EdreamSDK` User-Agent: the backend uses it to allow SDK requests
 - Client provides methods for dream CRUD, playlist management, and status polling
 - Supports all algorithms: qwen-image, wan-t2v, wan-i2v, wan-i2v-lora, deforum, animatediff, enhance

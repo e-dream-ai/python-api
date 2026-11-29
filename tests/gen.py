@@ -3,8 +3,8 @@ import time
 import json
 import argparse
 from dotenv import load_dotenv
-from edream_sdk.client import create_edream_client
-from edream_sdk.utils.env import require_env
+from infinidream.client import create_client
+from infinidream.utils.env import require_env
 
 load_dotenv()
 
@@ -262,7 +262,7 @@ def main():
     frontend_url = require_env("FRONTEND_URL")
     api_key = require_env("API_KEY")
 
-    client = create_edream_client(backend_url=backend_url, api_key=api_key)
+    client = create_client(backend_url=backend_url, api_key=api_key)
 
     algos = list(ALGORITHM_PROMPTS.keys()) if args.all else [args.algo]
 

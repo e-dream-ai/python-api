@@ -51,7 +51,7 @@ from dotenv import load_dotenv
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from edream_sdk.client import create_edream_client
+from infinidream.client import create_client
 
 
 # The two video-upscaling algorithms take different parameters. nvidia-uprez
@@ -134,7 +134,7 @@ def main():
 
     load_dotenv()
     frontend_url = os.environ["FRONTEND_URL"]
-    client = create_edream_client(backend_url=os.environ["BACKEND_URL"],
+    client = create_client(backend_url=os.environ["BACKEND_URL"],
                                   api_key=os.environ["API_KEY"])
 
     if args.cancel:

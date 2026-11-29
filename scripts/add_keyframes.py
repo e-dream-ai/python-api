@@ -17,9 +17,9 @@ import os
 import argparse
 import tempfile
 from dotenv import load_dotenv
-from edream_sdk.utils.env import require_env
-from edream_sdk.client import create_edream_client
-from edream_sdk.types.dream_types import UpdateDreamRequest
+from infinidream.utils.env import require_env
+from infinidream.client import create_client
+from infinidream.types.dream_types import UpdateDreamRequest
 
 load_dotenv()
 
@@ -77,7 +77,7 @@ def main():
         sys.exit(1)
 
     backend_url = require_env("BACKEND_URL")
-    client = create_edream_client(backend_url=backend_url, api_key=api_key)
+    client = create_client(backend_url=backend_url, api_key=api_key)
 
     print(f"Fetching playlist {playlist_uuid}...")
     playlist = client.get_playlist(playlist_uuid)

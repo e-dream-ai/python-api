@@ -1,4 +1,4 @@
-# edream_client.py
+# infinidream_client.py
 from ..client.api_client import ApiClient
 from .dream_client import DreamClient
 from .keyframe_client import KeyframeClient
@@ -8,7 +8,7 @@ from .file_client import FileClient
 from .api_client import FeedClient
 
 
-class EDreamClient(
+class InfinidreamClient(
     ApiClient, UserClient, DreamClient, KeyframeClient, PlaylistClient, FileClient
 ):
     def __init__(self, backend_url: str, api_key: str):
@@ -30,5 +30,11 @@ class EDreamClient(
         PlaylistClient.__init__(self, self.api_client, self.file_client)
 
 
-def create_edream_client(backend_url: str, api_key: str) -> EDreamClient:
-    return EDreamClient(backend_url, api_key)
+def create_client(backend_url: str, api_key: str) -> InfinidreamClient:
+    return InfinidreamClient(backend_url, api_key)
+
+
+# Old names from when this package was edream_sdk. Kept so existing code
+# keeps working; new code should use the names above.
+EDreamClient = InfinidreamClient
+create_edream_client = create_client

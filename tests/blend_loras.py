@@ -49,9 +49,9 @@ from dotenv import load_dotenv
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gen_loras import BASE, LORAS, ALIASES, poll_all   # noqa: E402
 
-from edream_sdk.client import create_edream_client      # noqa: E402
-from edream_sdk.types.playlist_types import PlaylistItemType  # noqa: E402
-from edream_sdk.utils.env import require_env            # noqa: E402
+from infinidream.client import create_client      # noqa: E402
+from infinidream.types.playlist_types import PlaylistItemType  # noqa: E402
+from infinidream.utils.env import require_env            # noqa: E402
 
 load_dotenv()
 
@@ -249,7 +249,7 @@ def main():
 
     backend_url = require_env("BACKEND_URL")
     frontend_url = require_env("FRONTEND_URL")
-    client = create_edream_client(backend_url=backend_url,
+    client = create_client(backend_url=backend_url,
                                   api_key=require_env("API_KEY"))
 
     if args.all_pairs:

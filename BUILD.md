@@ -5,13 +5,13 @@
 To have an own isolated environment for project, using pyenv-virtualenv is recommended, follow [this](https://github.com/pyenv/pyenv-virtualenv?tab=readme-ov-file#installation) documentation for installation.
 
 ```sh
-pyenv virtualenv 3.12.2 edream_sdk
+pyenv virtualenv 3.12.2 infinidream
 ```
 
 And then activate it
 
 ```sh
-pyenv activate edream_sdk
+pyenv activate infinidream
 ```
 
 #### Install requirements

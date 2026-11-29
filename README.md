@@ -1,16 +1,19 @@
-# edream-sdk
+# infinidream Python API
 
 copyright (c) 2025 e-dream, inc
 
-the project and application has generally been renamed from e-dream to
-infinidream. this module, however, has not yet been renamed, but it
-works fine with the current servers.
+Python client for the infinidream API. Generate animated videos ("dreams")
+with AI from text prompts and images, and create, manage, and playback dreams
+and playlists: everything you can do in the infinidream web app, from code.
 
-### local installation
+### installation
 
-If you need to setup locally to test or run code, follow
-[BUILD.md](BUILD.md) documentation.
+```bash
+pip install git+https://github.com/e-dream-ai/python-api.git
+```
 
+To set up locally to test or run code, follow
+[BUILD.md](BUILD.md).
 
 ### simple example
 
@@ -20,15 +23,15 @@ file. Then connect as follows:
 ```python
 import os
 from dotenv import load_dotenv
-from edream_sdk.client import create_edream_client
+from infinidream.client import create_client
 
 load_dotenv()
 
-edream_client = create_edream_client(
+client = create_client(
     backend_url=os.getenv("BACKEND_URL", "https://api-alpha.infinidream.ai/api/v1"),
     api_key=os.getenv("API_KEY")
 )
-user = edream_client.get_logged_user()
+user = client.get_logged_user()
 print(user)
 ```
 
@@ -49,12 +52,12 @@ succeeds or nothing does, and the backend rejects it outright if any item
 is already on the playlist, so filter first:
 
 ```python
-from edream_sdk.types.playlist_types import PlaylistItemType
+from infinidream.types.playlist_types import PlaylistItemType
 
-playlist = edream_client.get_playlist(playlist_uuid)
+playlist = client.get_playlist(playlist_uuid)
 already = {i["dreamItem"]["uuid"] for i in playlist["items"] if i.get("dreamItem")}
 
-added = edream_client.add_items_to_playlist(playlist_uuid, [
+added = client.add_items_to_playlist(playlist_uuid, [
     {"type": PlaylistItemType.DREAM, "uuid": uuid}
     for uuid in dream_uuids if uuid not in already
 ])
@@ -66,18 +69,41 @@ still the simpler choice.
 Keyframes can be looked up by name rather than scanned for:
 
 ```python
-keyframe = edream_client.find_keyframe_by_name("00248=22588")
+keyframe = client.find_keyframe_by_name("00248=22588")
 
 # or page through matches yourself -- search is a substring match
-page = edream_client.get_keyframes(search="00248=", take=100)
+page = client.get_keyframes(search="00248=", take=100)
 print(page["count"], "matches")
 ```
 
 ### AI generation
 
-Use the [Quick Start](https://docs.google.com/document/d/1sXfGgogyrDyaOOxCyG6uvkG1l6uTUE2iNdkqVAa-N0Q).
+Generate a dream from a text prompt. The infinidream servers render it on
+GPUs and add it to your dreams when it's done:
 
-Set `DREAM_UUID` (a processed video dream) and `STILL_UUID` (a processed image dream) in your `.env`. See `.env.example`.
+```python
+import json
+
+dream = client.create_dream_from_prompt({
+    "name": "ancient forest",
+    "prompt": json.dumps({
+        "infinidream_algorithm": "wan-t2v",
+        "prompt": "A serene morning in an ancient forest, golden sunlight "
+                  "filtering through tall pine trees.",
+        "size": "1280*720",
+        "duration": 5,
+    }),
+})
+print(dream["uuid"], dream["status"])
+
+# later: poll until the status is "processed"
+dream = client.get_dream(dream["uuid"])
+```
+
+Every algorithm and its parameters are in `tests/gen.py`; see also the
+[Quick Start](https://docs.google.com/document/d/1sXfGgogyrDyaOOxCyG6uvkG1l6uTUE2iNdkqVAa-N0Q).
+
+To smoke-test generation, set `DREAM_UUID` (a processed video dream) and `STILL_UUID` (a processed image dream) in your `.env`. See `.env.example`.
 
 ```bash
 python tests/gen.py --algo ltx-i2v     # single algorithm
@@ -91,6 +117,12 @@ For batch/playlist workflows see [engines](https://github.com/e-dream-ai/engines
 
 ### REST API
 
-This Python SDK just wraps the servers' REST API. Its documentation
+This Python client just wraps the servers' REST API. Its documentation
 is served by swagger on
 [staging](https://e-dream-76c98b08cc5d.herokuapp.com/api/v1/api-docs).
+
+### older code using edream_sdk
+
+This package used to be called `edream_sdk`. `import edream_sdk` and the
+old names `create_edream_client` and `EDreamClient` still work, but new code
+should use `infinidream`, `create_client` and `InfinidreamClient`.

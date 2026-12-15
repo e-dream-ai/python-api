@@ -2,8 +2,10 @@ import os
 import time
 import json
 import argparse
+from typing import Any
 from dotenv import load_dotenv
 from infinidream.client import create_client
+from infinidream.types.deforum_types import DeforumFrameInterpolation, DeforumOpticalFlow
 from infinidream.utils.env import require_env
 
 load_dotenv()
@@ -12,7 +14,22 @@ load_dotenv()
 DREAM_UUID = os.getenv("DREAM_UUID")  # video dream for endpoints that take video input
 STILL_UUID = os.getenv("STILL_UUID")  # image dream for endpoints that take image input
 
-ALGORITHM_PROMPTS = {
+DEFORUM_INTERPOLATION: DeforumFrameInterpolation = {
+    "frame_interpolation_engine": "FILM",
+    "frame_interpolation_x_amount": 2,
+    "frame_interpolation_slow_mo_enabled": False,
+    "frame_interpolation_slow_mo_amount": 2,
+}
+
+DEFORUM_OPTICAL_FLOW: DeforumOpticalFlow = {
+    "diffusion_cadence": 2,
+    "optical_flow_cadence": "RAFT",
+    "cadence_flow_factor_schedule": "0: (1)",
+    "optical_flow_redo_generation": "None",
+    "redo_flow_factor_schedule": "0: (1)",
+}
+
+ALGORITHM_PROMPTS: dict[str, dict[str, Any]] = {
     "animatediff": {
         "infinidream_algorithm": "animatediff",
         "prompts": {
@@ -37,6 +54,24 @@ ALGORITHM_PROMPTS = {
         "height": 576,
         "max_frames": 40,
         "fps": 16
+    },
+    "deforum-interpolation": {
+        "infinidream_algorithm": "deforum",
+        "0": "a fish on a bicycle",
+        "width": 1024,
+        "height": 576,
+        "max_frames": 40,
+        "fps": 16,
+        **DEFORUM_INTERPOLATION
+    },
+    "deforum-optical-flow": {
+        "infinidream_algorithm": "deforum",
+        "0": "a fish on a bicycle",
+        "width": 1024,
+        "height": 576,
+        "max_frames": 40,
+        "fps": 16,
+        **DEFORUM_OPTICAL_FLOW
     },
     "wan-t2v": {
         "infinidream_algorithm": "wan-t2v",

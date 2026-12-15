@@ -115,6 +115,62 @@ Available algorithms: `animatediff`, `deforum`, `wan-t2v`, `wan-i2v`, `wan-i2v-l
 
 For batch/playlist workflows see [engines](https://github.com/e-dream-ai/engines).
 
+### deforum frame interpolation and optical flow
+
+Deforum takes these as extra keys in the same prompt JSON. Leave a key out
+to keep its default.
+
+Frame interpolation runs after the render and adds in-between frames:
+
+| key | values | effect |
+| --- | --- | --- |
+| `frame_interpolation_engine` | `None`, `FILM`, `RIFE v4.6` | which model makes the in-between frames; `None` turns it off |
+| `frame_interpolation_x_amount` | 2 to 10 | multiplies the frame count and the fps, so the video is as long as before and smoother |
+| `frame_interpolation_slow_mo_enabled` | `true`, `false` | divide the fps by the amount below, so the video plays slower and runs longer |
+| `frame_interpolation_slow_mo_amount` | 2 to 10 | the divisor for slow motion |
+
+Optical flow runs during the render. The methods are `None`, `RAFT`,
+`DIS Medium`, `DIS Fine` and `Farneback`:
+
+| key | values | effect |
+| --- | --- | --- |
+| `diffusion_cadence` | 1 to 50 | diffuse only every Nth frame; the frames between are warped and blended |
+| `optical_flow_cadence` | a method | with a cadence of 2 or more, warp the frames between along the measured motion |
+| `cadence_flow_factor_schedule` | a schedule, default `0: (1)` | how strongly that motion is applied |
+| `optical_flow_redo_generation` | a method | generate each frame twice, the second time warped along the motion from the previous frame; takes about twice as long |
+| `redo_flow_factor_schedule` | a schedule, default `0: (1)` | how strongly that motion is applied |
+
+```python
+import json
+from infinidream.types.deforum_types import DeforumFrameInterpolation, DeforumOpticalFlow
+
+smooth: DeforumFrameInterpolation = {
+    "frame_interpolation_engine": "RIFE v4.6",
+    "frame_interpolation_x_amount": 4,
+}
+flow: DeforumOpticalFlow = {
+    "diffusion_cadence": 2,
+    "optical_flow_cadence": "RAFT",
+}
+
+dream = client.create_dream_from_prompt({
+    "name": "fish, 4x smoother",
+    "prompt": json.dumps({
+        "infinidream_algorithm": "deforum",
+        "prompts": {"0": "a fish on a bicycle"},
+        "max_frames": 40,
+        "fps": 16,
+        **smooth,
+        **flow,
+    }),
+})
+```
+
+`python tests/gen.py --algo deforum-interpolation` and
+`python tests/gen.py --algo deforum-optical-flow` render one example of each.
+To compare several settings side by side in one playlist, use
+`scripts/run_deforum_batch.py` in engines.
+
 ### REST API
 
 This Python client just wraps the servers' REST API. Its documentation

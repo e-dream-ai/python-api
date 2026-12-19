@@ -1,9 +1,18 @@
+import time
 import requests
 from typing import Optional, Any, Dict
 from enum import Enum
 from ..types.api_types import ApiResponse
 
 EDREAM_USER_AGENT = "EdreamSDK"
+
+# Seconds to wait for a connection, and for the server to send anything.
+# Heroku gives up on a request after 30 seconds, so a longer wait means the reply is lost.
+REQUEST_TIMEOUT = (10, 60)
+MAX_ATTEMPTS = 3
+RETRY_DELAY_SECONDS = 2
+# The backend is restarting or overloaded
+RETRY_STATUS_CODES = (502, 503, 504)
 
 
 class ApiClient:
@@ -48,11 +57,16 @@ class ApiClient:
         params: Optional[Dict[str, Any]] = None,
         data: Optional[Dict[str, Any]] = None,
         keep_none: bool = False,
+        can_repeat: bool = False,
     ) -> ApiResponse:
         """
         Sends a request. By default, top-level None values in data are dropped
         so optional fields can be left as None. With keep_none=True they are
         sent as JSON null, which update endpoints read as "clear this field".
+
+        With can_repeat=True the request is sent again if the reply is lost or the
+        backend is unavailable. Use it only where sending the request twice does the
+        same as sending it once: the backend may have handled the first one.
         """
         try:
             url = f"{self.backend_url}{endpoint}"
@@ -60,8 +74,8 @@ class ApiClient:
                 k: v for k, v in (data or {}).items() if keep_none or v is not None
             }
             serialized_data = self._serialize_enums(filtered_data)
-            response = self.session.request(
-                method, url, params=params, json=serialized_data
+            response = self._send(
+                method, url, params, serialized_data, MAX_ATTEMPTS if can_repeat else 1
             )
             response.raise_for_status()
             return ApiResponse(response.json())
@@ -86,13 +100,43 @@ class ApiClient:
             print(f"Value error occurred: {val_err}")
             raise
 
+    def _send(
+        self,
+        method: str,
+        url: str,
+        params: Optional[Dict[str, Any]],
+        data: Dict[str, Any],
+        max_attempts: int,
+    ) -> requests.Response:
+        for attempt in range(1, max_attempts + 1):
+            is_last_attempt = attempt == max_attempts
+            try:
+                response = self.session.request(
+                    method, url, params=params, json=data, timeout=REQUEST_TIMEOUT
+                )
+                if is_last_attempt or response.status_code not in RETRY_STATUS_CODES:
+                    return response
+                reason = f"status {response.status_code}"
+            except (requests.exceptions.ConnectionError, requests.exceptions.Timeout) as err:
+                if is_last_attempt:
+                    raise
+                reason = str(err)
+            print(f"Retrying {method} {url} after attempt {attempt}: {reason}")
+            time.sleep(RETRY_DELAY_SECONDS * attempt)
+        raise ValueError("max_attempts must be at least 1")
+
     def get(
         self, endpoint: str, params: Optional[Dict[str, Any]] = None
     ) -> ApiResponse:
-        return ApiResponse(self._request("GET", endpoint, params=params))
+        return ApiResponse(self._request("GET", endpoint, params=params, can_repeat=True))
 
-    def post(self, endpoint: str, data: Optional[Dict[str, Any]] = None) -> ApiResponse:
-        return self._request("POST", endpoint, data=data)
+    def post(
+        self,
+        endpoint: str,
+        data: Optional[Dict[str, Any]] = None,
+        can_repeat: bool = False,
+    ) -> ApiResponse:
+        return self._request("POST", endpoint, data=data, can_repeat=can_repeat)
 
     def put(
         self,

@@ -66,7 +66,9 @@ class DreamClient:
         Returns:
             Dream: Updated dream
         """
-        response = self.api_client.post(f"/dream/{uuid}/status/processing")
+        response = self.api_client.post(
+            f"/dream/{uuid}/status/processing", can_repeat=True
+        )
         data: DreamResponseWrapper = response["data"]
         dream = data["dream"]
         return dream
@@ -79,7 +81,9 @@ class DreamClient:
         Returns:
             Dream: Updated dream
         """
-        response = self.api_client.post(f"/dream/{uuid}/status/processed", data)
+        response = self.api_client.post(
+            f"/dream/{uuid}/status/processed", data, can_repeat=True
+        )
         data: DreamResponseWrapper = response["data"]
         dream = data["dream"]
         return dream
@@ -96,7 +100,9 @@ class DreamClient:
         data = {}
         if error:
             data["error"] = error
-        response = self.api_client.post(f"/dream/{uuid}/status/failed", data)
+        response = self.api_client.post(
+            f"/dream/{uuid}/status/failed", data, can_repeat=True
+        )
         data: DreamResponseWrapper = response["data"]
         dream = data["dream"]
         return dream

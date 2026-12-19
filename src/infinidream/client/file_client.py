@@ -24,6 +24,9 @@ from ..types.types import T
 PART_SIZE = 1024 * 1024 * 200
 MAX_RETRIES = 3
 DOWNLOAD_CHUNCK_SIZE = 20 * 1024 * 1024
+# Seconds to wait for a connection, and for storage to send or accept more data.
+# These are not limits on the whole transfer.
+FILE_TIMEOUT = (30, 120)
 
 
 class ProgressTracker(io.BytesIO):
@@ -376,12 +379,14 @@ class FileClient:
             if progress_callback and total_file_size > 0:
                 data = ProgressTracker(file_part, progress_callback, progress_interval, base_bytes_uploaded, total_file_size)
             else:
-                data = file_part
-                
+                # Sent in small blocks, so the timeout covers each block and not the whole part
+                data = io.BytesIO(file_part)
+
             response = requests.put(
                 presigned_url,
                 data=data,
                 headers=headers,
+                timeout=FILE_TIMEOUT,
             )
             response.raise_for_status()
             etag = response.headers.get("etag", "")
@@ -415,7 +420,7 @@ class FileClient:
         os.makedirs(os.path.dirname(file_path), exist_ok=True)
 
         try:
-            response = requests.get(url, stream=True)
+            response = requests.get(url, stream=True, timeout=FILE_TIMEOUT)
             
             # Raise an error for bad status codes
             response.raise_for_status()

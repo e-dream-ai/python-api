@@ -176,13 +176,3 @@ To compare several settings side by side in one playlist, use
 This Python client just wraps the servers' REST API. Its documentation
 is served by swagger on
 [staging](https://e-dream-76c98b08cc5d.herokuapp.com/api/v1/api-docs).
-
-### older code using edream_sdk
-
-This package used to be called `edream_sdk`. `import edream_sdk` and the
-old names `create_edream_client` and `EDreamClient` still work, but new code
-should use `infinidream`, `create_client` and `InfinidreamClient`.
-
-The pip name changed too. A requirements line naming `edream_sdk` (for
-example `#egg=edream_sdk`) now fails to install; change it to
-`infinidream @ git+https://github.com/e-dream-ai/python-api.git@main`.

@@ -32,9 +32,3 @@ class InfinidreamClient(
 
 def create_client(backend_url: str, api_key: str) -> InfinidreamClient:
     return InfinidreamClient(backend_url, api_key)
-
-
-# Old names from when this package was edream_sdk. Kept so existing code
-# keeps working; new code should use the names above.
-EDreamClient = InfinidreamClient
-create_edream_client = create_client
